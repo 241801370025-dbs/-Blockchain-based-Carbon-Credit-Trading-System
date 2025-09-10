@@ -1,0 +1,153 @@
+Here is a detailed documentation for the **CarbonCredits** smart contract to help understand its purpose, structure, and usage:
+
+***
+
+# CarbonCredits Smart Contract Documentation
+
+## Overview
+
+The **CarbonCredits** contract facilitates a blockchain-based carbon credit trading system where verified entities can issue, transfer, and redeem carbon credits representing verified reductions in carbon emissions. This transparent and immutable ledger aims to promote environmental accountability and incentivize sustainable practices.
+
+***
+
+## Contract Details
+
+### Compiler Version
+
+- Solidity 0.8.19
+
+### License
+
+- SPDX-License-Identifier: MIT
+
+***
+
+## Data Structures
+
+### Entity
+
+Represents a verified organization or individual permitted to issue carbon credits.
+
+| Field      | Type    | Description                     |
+|------------|---------|--------------------------------|
+| `name`     | string  | Human-readable name             |
+| `verified` | bool    | Verification status (true/false)|
+
+***
+
+### Credit
+
+Represents an individual carbon credit issued by a verified entity.
+
+| Field           | Type      | Description                                          |
+|-----------------|------------|----------------------------------------------------|
+| `id`            | uint256   | Unique identifier assigned sequentially            |
+| `issuer`        | address   | Ethereum address of the entity that issued credit  |
+| `owner`         | address   | Current owner of the credit                         |
+| `amount`        | uint256   | Quantity of CO2 offset (in metric tons)             |
+| `expiryTimestamp` | uint256 | UNIX timestamp for credit expiration                 |
+| `redeemed`      | bool      | Redemption status (true if used/redeemed)           |
+
+***
+
+## State Variables
+
+- `_creditIdCounter`: Incremental counter for unique credit IDs
+- `entities`: Mapping of addresses to `Entity` records
+- `credits`: Mapping of credit IDs to `Credit` records
+- `owner`: Contract deployer who controls entity verification
+
+***
+
+## Events
+
+- `EntityVerified(address entity, string name)`  
+  Emitted when an entity is verified.
+
+- `CreditIssued(uint256 creditId, address issuer, address owner, uint256 amount, uint256 expiry)`  
+  Emitted when a carbon credit is issued.
+
+- `CreditTransferred(uint256 creditId, address from, address to)`  
+  Emitted when a credit is transferred between owners.
+
+- `CreditRedeemed(uint256 creditId, address owner)`  
+  Emitted when a credit is redeemed for offsetting emissions.
+
+***
+
+## Modifiers
+
+- `onlyVerified`: Restricts function access to verified entities.
+- `onlyOwner`: Restricts function access to the contract owner.
+
+***
+
+## Functions
+
+### `constructor()`
+
+- Initializes the contract, setting the deployer as the owner.
+
+### `registerEntity(address entityAddress, string memory name) external onlyOwner`
+
+- Registers and verifies an entity by assigning their address and human-readable name.
+- Emits `EntityVerified`.
+
+### `issueCredit(address to, uint256 amount, uint256 expiryTimestamp) external onlyVerified returns (uint256)`
+
+- Allows a verified entity to create a new carbon credit assigned to `to`.
+- `amount` is the emission offset in metric tons.
+- `expiryTimestamp` must be in the future.
+- Returns the new credit's unique ID.
+- Emits `CreditIssued`.
+
+### `transferCredit(uint256 creditId, address to) external`
+
+- Transfers ownership of a specified credit to another address.
+- Only the current owner may transfer.
+- Credit must not be redeemed.
+- Emits `CreditTransferred`.
+
+### `redeemCredit(uint256 creditId) external`
+
+- Marks a credit as redeemed, indicating it is used to offset emissions.
+- Only the owner may redeem.
+- Credit must not be expired or previously redeemed.
+- Emits `CreditRedeemed`.
+
+### `getCredit(uint256 creditId) external view returns (Credit memory)`
+
+- Returns all details for a specific credit ID.
+
+***
+
+## Usage Workflow
+
+1. **Registration:**  
+   Contract owner registers and verifies participant entities.
+
+2. **Issuance:**  
+   Verified entities issue carbon credits to participants with specified amount and expiry.
+
+3. **Transfer:**  
+   Credits can be transferred between verified owners for trading.
+
+4. **Redemption:**  
+   Owners redeem credits to certify offsetting carbon emissions before expiry.
+
+***
+
+## Security Notes
+
+- Only verified entities can issue credits to ensure credit authenticity.  
+- Transfers and redemptions are restricted to current owners only.  
+- Expiration prevents indefinite credit validity, promoting timely offset redemption.
+
+***
+
+This documentation should provide clear understanding of the contract structure and functionality for developers, auditors, or stakeholders.
+
+If you need a formatted PDF or markdown file generated, please let me know!
+##contract
+"C:\Users\balaj\OneDrive\Pictures\Screenshots\Screenshot 2025-09-10 143349.png"
+  
